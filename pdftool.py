@@ -13,13 +13,22 @@ logging.basicConfig(
 # PDF TEXT EXTRACTION
 def extract_text():
 
-    path = input("Enter PDF path: ")
-    reader = PdfReader(path)
+    try:
+      path = input("Enter the path:")
+      reader = PdfReader(path)
 
-    for i, page in enumerate(reader.pages):
-        print(f"\nPage {i+1}")
+      for i, page in enumerate(reader.pages):
+        print(f"\n Page {i+1}")
         print(page.extract_text())
-    logging.info("PDF text extracted")
+      logging.info("PDF text extracted")
+
+    except FileNotFoundError:
+      print("Error: PDF file not found!")
+      return
+
+    except Exception as e:
+        print("Error:", e)
+        logging.error("PDF extraction failed: %s", e)
 
 
 # IMAGE TO PDF
@@ -146,22 +155,22 @@ def insert_image():
 # ROTATE PDF
 def rotate_pdf():
 
-    path = input("Enter PDF path: ")
-    angle = int(input("Enter the angle:"))
-    if angle % 90 != 0:
-      print("Invalid angle")
-      return
-    reader = PdfReader(path)
-    writer = PdfWriter()
+      path = input("Enter PDF path: ")
+      angle = int(input("Enter the angle:"))
+      if angle % 90 != 0 or angle < 90 or angle > 270:
+        print("Invalid angle (Use only 90, 180, 270)")
+        return
+      reader = PdfReader(path)
+      writer = PdfWriter()
 
-    for page in reader.pages:
-        page.rotate(angle)
-        writer.add_page(page)
+      for page in reader.pages:
+          page.rotate(angle)
+          writer.add_page(page)
 
-    with open("Rotated.pdf", "wb") as file:
-        writer.write(file)
-    logging.info("PDF rotated to %s",angle)
-    print("PDF rotated!")
+      with open("Rotated.pdf", "wb") as file:
+          writer.write(file)
+      logging.info("PDF rotated to %s",angle)
+      print("PDF rotated!")
 
 
 # ADD PASSWORD
@@ -304,34 +313,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-logging.info("Testing PDF Tool logging")
-
-import os
-print(os.path.exists("/content/pdf_tool.log"))
-
-import sqlite3
-
-# Connect to database
-conn = sqlite3.connect("/content/pdf_tool.db")
-
-# Create cursor
-cursor = conn.cursor()
-
-# Create table
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS pdf_history (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    operation TEXT,
-    input_file TEXT,
-    output_file TEXT
-)
-""")
-
-# Save changes
-conn.commit()
-
-# Close connection
-conn.close()
-
-print("Database created successfully!")
